@@ -270,6 +270,7 @@ const educationSchema = z.object({
   school: z.string().trim().min(2),
   degree: z.string().trim().min(2),
   period: z.string().trim().min(2),
+  score: z.string().trim(),
   sortOrder: z.coerce.number().int().min(0),
 });
 
@@ -287,18 +288,25 @@ export async function saveEducationAction(
   const id = Number(formData.get("id") || 0);
   if (id) {
     db.prepare(
-      "UPDATE education SET school = ?, degree = ?, period = ?, sort_order = ? WHERE id = ?",
+      "UPDATE education SET school = ?, degree = ?, period = ?, score = ?, sort_order = ? WHERE id = ?",
     ).run(
       parsed.data.school,
       parsed.data.degree,
       parsed.data.period,
+      parsed.data.score,
       parsed.data.sortOrder,
       id,
     );
   } else {
     db.prepare(
-      "INSERT INTO education (school, degree, period, sort_order) VALUES (?, ?, ?, ?)",
-    ).run(parsed.data.school, parsed.data.degree, parsed.data.period, parsed.data.sortOrder);
+      "INSERT INTO education (school, degree, period, score, sort_order) VALUES (?, ?, ?, ?, ?)",
+    ).run(
+      parsed.data.school,
+      parsed.data.degree,
+      parsed.data.period,
+      parsed.data.score,
+      parsed.data.sortOrder,
+    );
   }
 
   refreshPortfolio();
@@ -311,6 +319,63 @@ export async function deleteEducationAction(formData: FormData) {
   if (!id) return;
   getDb().prepare("DELETE FROM education WHERE id = ?").run(id);
   refreshPortfolio();
+}
+
+const displayKeys = [
+  "menuAbout",
+  "menuWork",
+  "menuContact",
+  "homeSkills",
+  "homeAbout",
+  "homeExperience",
+  "homeEducation",
+  "homeHighlights",
+  "homeWork",
+  "homeResume",
+  "homeContact",
+] as const;
+
+export async function updateDisplayAction(
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  await requireAdmin();
+  const display = Object.fromEntries(
+    displayKeys.map((key) => [key, formData.get(key) === "on"]),
+  );
+
+  getDb()
+    .prepare(
+      "INSERT INTO site_settings (id, display) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET display = excluded.display",
+    )
+    .run(JSON.stringify(display));
+
+  refreshPortfolio();
+  return { success: "Homepage and menu settings saved." };
+}
+
+export async function updateExtrasAction(
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  await requireAdmin();
+  const certifications = String(formData.get("certifications") || "")
+    .split("\n")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const languages = String(formData.get("languages") || "")
+    .split("\n")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  getDb()
+    .prepare(
+      "INSERT INTO profile_extras (id, certifications, languages) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET certifications = excluded.certifications, languages = excluded.languages",
+    )
+    .run(JSON.stringify(certifications), JSON.stringify(languages));
+
+  refreshPortfolio();
+  return { success: "Certifications and languages saved." };
 }
 
 export async function markMessageReadAction(formData: FormData) {

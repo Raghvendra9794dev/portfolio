@@ -4,6 +4,7 @@ import { logoutAction } from "@/lib/actions/auth";
 const links = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/profile", label: "Profile & SEO" },
+  { href: "/admin/display", label: "Homepage & menu" },
   { href: "/admin/projects", label: "Projects" },
   { href: "/admin/skills", label: "Skills" },
   { href: "/admin/experience", label: "Experience" },
@@ -22,7 +23,7 @@ export function AdminShell({
     <div className="min-h-screen bg-[#09080e] text-[var(--ink)]">
       <div className="mx-auto grid min-h-screen max-w-7xl md:grid-cols-[240px_1fr]">
         <aside className="border-b border-[var(--line)] p-6 md:border-r md:border-b-0">
-          <p className="display text-3xl">Studio</p>
+          <p className="display text-3xl">Admin</p>
           <p className="mt-1 text-sm text-[var(--muted)]">Signed in as {username}</p>
           <nav className="mt-8 flex flex-col gap-2">
             {links.map((link) => (

@@ -17,6 +17,11 @@ export function SiteFooter({ profile }: { profile: Profile }) {
               {label}
             </a>
           ))}
+          {profile.resumeUrl ? (
+            <a href={profile.resumeUrl} className="hover:text-white">
+              Resume
+            </a>
+          ) : null}
           <Link href="/contact" className="hover:text-white">
             Contact
           </Link>

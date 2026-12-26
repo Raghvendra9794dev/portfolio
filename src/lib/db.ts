@@ -83,7 +83,208 @@ function migrate(db: DatabaseSync) {
       created_at TEXT NOT NULL,
       read INTEGER NOT NULL DEFAULT 0
     );
+
+    CREATE TABLE IF NOT EXISTS content_meta (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      version INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS site_settings (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      display TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS profile_extras (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      certifications TEXT NOT NULL,
+      languages TEXT NOT NULL
+    );
   `);
+
+  const educationColumns = db.prepare("PRAGMA table_info(education)").all() as { name: string }[];
+  if (!educationColumns.some((column) => column.name === "score")) {
+    db.exec("ALTER TABLE education ADD COLUMN score TEXT NOT NULL DEFAULT ''");
+  }
+}
+
+const CONTENT_VERSION = 3;
+
+function applyPortfolioContent(db: DatabaseSync) {
+  db.prepare(
+    `UPDATE profile SET
+      name = ?, title = ?, tagline = ?, bio = ?, about = ?, email = ?, phone = ?,
+      location = ?, resume_url = ?, avatar_url = ?, availability = ?, socials = ?, seo = ?
+    WHERE id = 1`,
+  ).run(
+    "Raghvendra Yadav",
+    "AI Automation & Full-Stack Developer",
+    "I build REST APIs, automation workflows, and full-stack products that connect business systems.",
+    "Technical analyst and automation developer with about 2 years of experience building backend services, secure APIs, and workflow automation.",
+    "I am an AI automation and full-stack developer. I build REST APIs, backend services, and workflow automation, and I work across Python, Node.js, React, React Native, Java, and QA. The sections on this site cover the rest of the CV once: skills, experience, education, projects, certifications, and languages.",
+    "raghvendrayadav9794@gmail.com",
+    "+91-7084856168",
+    "Lucknow / Faizabad (Ayodhya), Uttar Pradesh, India",
+    "/resume.pdf",
+    "",
+    "Open to developer and automation roles",
+    JSON.stringify({
+      github: "https://github.com/Raghvendra9794dev",
+      linkedin: "https://www.linkedin.com/in/your-profile",
+      instagram: "",
+      twitter: "",
+      website: "",
+    }),
+    JSON.stringify({
+      title: "Raghvendra Yadav — AI Automation & Full-Stack Developer",
+      description:
+        "Portfolio of Raghvendra Yadav, an AI automation and full-stack developer working with Python, Node.js, REST APIs, React, and workflow integrations.",
+      keywords:
+        "Raghvendra Yadav, full-stack developer, automation developer, Python, FastAPI, Node.js, REST APIs, React, portfolio",
+    }),
+  );
+
+  db.exec("DELETE FROM skills; DELETE FROM projects; DELETE FROM experiences; DELETE FROM education;");
+
+  const skills = [
+    ["Python / FastAPI", "Backend", 88, 1],
+    ["Node.js", "Backend", 86, 2],
+    ["REST APIs & Webhooks", "Backend", 90, 3],
+    ["Java", "Backend", 78, 4],
+    ["React.js", "Frontend", 80, 5],
+    ["React Native", "Frontend", 76, 6],
+    ["JavaScript", "Frontend", 82, 7],
+    ["MySQL", "Data & DevOps", 84, 8],
+    ["MongoDB", "Data & DevOps", 78, 9],
+    ["Docker", "Data & DevOps", 74, 10],
+    ["Git / GitHub", "Data & DevOps", 86, 11],
+    ["Zoho Deluge", "Automation", 82, 12],
+    ["Brevo Integrations", "Automation", 80, 13],
+    ["Postman API Testing", "QA", 88, 14],
+    ["Functional & UI Testing", "QA", 84, 15],
+  ] as const;
+
+  const insertSkill = db.prepare(
+    "INSERT INTO skills (name, category, level, sort_order) VALUES (?, ?, ?, ?)",
+  );
+  for (const skill of skills) {
+    insertSkill.run(...skill);
+  }
+
+  const projects = [
+    [
+      "cleaning-on-demand-app",
+      "Cleaning On-Demand Application",
+      "A full-stack mobile service app with auth, APIs, and live data.",
+      "Cross-platform cleaning service application built with React Native, Node.js, and MongoDB. It includes secure authentication, REST APIs, real-time data persistence, and separate flows for users, cleaners, and admin operations.\n\nDummy links are included so live and repository URLs can be replaced later from the admin panel.",
+      "",
+      JSON.stringify(["React Native", "Node.js", "MongoDB"]),
+      "https://example.com/cleaning-app",
+      "https://github.com/Raghvendra9794dev/cleaning-on-demand-app",
+      1,
+      "2025",
+      1,
+    ],
+    [
+      "toll-tax-management",
+      "Automated Toll Tax Management System",
+      "A Java and MySQL system for vehicle transit records and admin control.",
+      "Desktop application that tracks, logs, and processes vehicle toll records using Java and MySQL. It includes registration, login, toll charging, search, validation, and an admin dashboard.\n\nReplace the dummy project links from the admin panel when the repository is ready.",
+      "",
+      JSON.stringify(["Java", "MySQL", "Dashboard"]),
+      "https://example.com/toll-tax-system",
+      "https://github.com/Raghvendra9794dev/toll-tax-management",
+      1,
+      "2024",
+      2,
+    ],
+    [
+      "vehicle-identification",
+      "Vehicle Identification System",
+      "A Python computer-vision tool that reads license plates from images.",
+      "Image-processing application that captures visual input and recognizes vehicle license plate strings. Built in Python as a computer vision project.\n\nDummy demo and repository links can be updated later.",
+      "",
+      JSON.stringify(["Python", "Computer Vision", "OCR"]),
+      "https://example.com/vehicle-identification",
+      "https://github.com/Raghvendra9794dev/vehicle-identification",
+      1,
+      "2024",
+      3,
+    ],
+    [
+      "library-management-system",
+      "Library Management System",
+      "A Java Swing and MySQL desktop app for student and library records.",
+      "Desktop application for managing student and library data with Java Swing and MySQL. Features include validation, search, and record management.\n\nThis entry uses dummy links until a public repository is added.",
+      "",
+      JSON.stringify(["Java", "MySQL", "Swing"]),
+      "https://example.com/library-management",
+      "https://github.com/Raghvendra9794dev/library-management-system",
+      0,
+      "2023",
+      4,
+    ],
+  ] as const;
+
+  const insertProject = db.prepare(
+    `INSERT INTO projects (
+      slug, title, summary, description, cover_url, tags, live_url, repo_url, featured, year, sort_order
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  );
+  for (const project of projects) {
+    insertProject.run(...project);
+  }
+
+  const experiences = [
+    [
+      "Technical Analyst & Automation Developer",
+      "Neurologix Technologies, Lucknow",
+      "September 2024 — Present",
+      "Promoted from Graduate IT Intern to full-time. Built a Node.js webhook connecting business systems with Brevo, automated workflows with Python FastAPI and Deluge, customized Zoho apps, tested APIs in Postman, and processed 5,000+ scraped directory records into relational databases.",
+      1,
+    ],
+    [
+      "QA Line Tester (Contract)",
+      "Padget Electronics",
+      "July 2021 — July 2022",
+      "Performed high-volume quality and functionality testing on mobile phone units, isolated faulty hardware, and supported production after cross-training on PCB soldering operations.",
+      2,
+    ],
+  ] as const;
+
+  const insertExperience = db.prepare(
+    "INSERT INTO experiences (role, organization, period, description, sort_order) VALUES (?, ?, ?, ?, ?)",
+  );
+  for (const item of experiences) {
+    insertExperience.run(...item);
+  }
+
+  const education = [
+    [
+      "B.N. College of Engineering and Technology, Lucknow",
+      "B.Tech in Information Technology, AKTU",
+      "2022 — 2025",
+      1,
+    ],
+    [
+      "B.N. College of Engineering and Technology, Lucknow",
+      "Diploma in Electronics Engineering, BTEUP",
+      "2021",
+      2,
+    ],
+    ["Anil Saraswati Vidya Mandir, Faizabad", "Senior Secondary (Class XII), CBSE", "2018", 3],
+    ["Anil Saraswati Vidya Mandir, Faizabad", "High School (Class X), CBSE", "2016", 4],
+  ] as const;
+
+  const insertEducation = db.prepare(
+    "INSERT INTO education (school, degree, period, sort_order) VALUES (?, ?, ?, ?)",
+  );
+  for (const item of education) {
+    insertEducation.run(...item);
+  }
+
+  db.prepare(
+    "INSERT INTO content_meta (id, version) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET version = excluded.version",
+  ).run(CONTENT_VERSION);
 }
 
 function seedIfEmpty(db: DatabaseSync) {
@@ -105,152 +306,110 @@ function seedIfEmpty(db: DatabaseSync) {
     count: number;
   };
 
-  if (profileCount.count > 0) {
-    return;
+  if (profileCount.count === 0) {
+    db.prepare(
+      `INSERT INTO profile (
+        id, name, title, tagline, bio, about, email, phone, location,
+        resume_url, avatar_url, availability, socials, seo
+      ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run("", "", "", "", "", "", "", "", "", "", "", "", "{}", "{}");
   }
 
-  db.prepare(
-    `INSERT INTO profile (
-      id, name, title, tagline, bio, about, email, phone, location,
-      resume_url, avatar_url, availability, socials, seo
-    ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(
-    "Raghvendra",
-    "Creative Developer & Designer",
-    "I craft cinematic digital experiences with motion, clarity, and intent.",
-    "A multidisciplinary creator focused on premium websites, product interfaces, and visual storytelling.",
-    "I design and build digital products that feel alive. My work sits at the intersection of visual design, interaction, and engineering — from first sketch to a polished, high-performing website.\n\nThis portfolio is fully editable from a secure admin panel, so projects, skills, and story can grow over time.",
-    "hello@raghvendra.studio",
-    "",
-    "India",
-    "",
-    "",
-    "Available for select projects",
-    JSON.stringify({
-      github: "",
-      linkedin: "",
-      instagram: "",
-      twitter: "",
-      website: "",
-    }),
-    JSON.stringify({
-      title: "Raghvendra — Portfolio",
-      description:
-        "Portfolio of Raghvendra, a creative developer and designer building cinematic websites, product interfaces, and visual experiences.",
-      keywords:
-        "Raghvendra, portfolio, designer, developer, creative developer, web design, UI UX",
-    }),
-  );
+  const meta = db.prepare("SELECT version FROM content_meta WHERE id = 1").get() as
+    | { version: number }
+    | undefined;
 
-  const skills = [
-    ["Visual Design", "Design", 92, 1],
-    ["UI / UX", "Design", 90, 2],
-    ["Motion Design", "Design", 86, 3],
-    ["Brand Systems", "Design", 84, 4],
-    ["React / Next.js", "Development", 88, 5],
-    ["TypeScript", "Development", 84, 6],
-    ["Creative Coding", "Development", 80, 7],
-    ["SEO & Performance", "Development", 82, 8],
+  if (!meta || meta.version < CONTENT_VERSION) {
+    applyPortfolioContent(db);
+  }
+
+  const settingsCount = db.prepare("SELECT COUNT(*) AS count FROM site_settings").get() as {
+    count: number;
+  };
+
+  if (settingsCount.count === 0) {
+    db.prepare("INSERT INTO site_settings (id, display) VALUES (1, ?)").run(
+      JSON.stringify({
+        menuAbout: true,
+        menuWork: true,
+        menuContact: true,
+        homeSkills: true,
+        homeAbout: true,
+        homeExperience: true,
+        homeEducation: true,
+        homeHighlights: true,
+        homeWork: true,
+        homeResume: true,
+        homeContact: true,
+      }),
+    );
+  }
+
+  ensureUniqueCvDetails(db);
+}
+
+const ABOUT_SUMMARY =
+  "I am an AI automation and full-stack developer. I build REST APIs, backend services, and workflow automation, and I work across Python, Node.js, React, React Native, Java, and QA. The sections on this site cover the rest of the CV once: skills, experience, education, projects, certifications, and languages.";
+
+function ensureUniqueCvDetails(db: DatabaseSync) {
+  const extrasCount = db.prepare("SELECT COUNT(*) AS count FROM profile_extras").get() as {
+    count: number;
+  };
+
+  if (extrasCount.count === 0) {
+    db.prepare(
+      "INSERT INTO profile_extras (id, certifications, languages) VALUES (1, ?, ?)",
+    ).run(
+      JSON.stringify([
+        "Java Technology Training — Sunrise Infotech Solution",
+        "Digital Productivity — NIIT Foundation",
+      ]),
+      JSON.stringify(["Hindi — Native", "English — Conversational"]),
+    );
+  }
+
+  const profile = db.prepare("SELECT about FROM profile WHERE id = 1").get() as
+    | { about: string }
+    | undefined;
+  if (profile?.about.includes("Certifications:") || profile?.about.includes("editable from the admin panel")) {
+    db.prepare("UPDATE profile SET about = ? WHERE id = 1").run(ABOUT_SUMMARY);
+  }
+
+  const scores: Record<string, string> = {
+    "2022 — 2025": "CGPA 6.81/10",
+    "2021": "68%",
+    "2018": "54%",
+    "2016": "CGPA 8.0/10",
+  };
+  const educationRows = db.prepare("SELECT id, period, score FROM education").all() as {
+    id: number;
+    period: string;
+    score: string;
+  }[];
+  const updateScore = db.prepare("UPDATE education SET score = ? WHERE id = ?");
+  for (const row of educationRows) {
+    if (!row.score && scores[row.period]) {
+      updateScore.run(scores[row.period], row.id);
+    }
+  }
+
+  const extraSkills = [
+    ["PHP", "Backend", 72, 16],
+    ["HTML / CSS", "Frontend", 84, 17],
+    ["Bootstrap", "Frontend", 78, 18],
+    ["Power BI", "Data & DevOps", 70, 19],
+    ["Web scraping", "Data & DevOps", 80, 20],
+    ["Manual testing", "QA", 82, 21],
   ] as const;
-
+  const findSkill = db.prepare("SELECT id FROM skills WHERE name = ?");
   const insertSkill = db.prepare(
     "INSERT INTO skills (name, category, level, sort_order) VALUES (?, ?, ?, ?)",
   );
-  for (const skill of skills) {
-    insertSkill.run(...skill);
+  for (const skill of extraSkills) {
+    if (!findSkill.get(skill[0])) {
+      insertSkill.run(...skill);
+    }
   }
-
-  const projects = [
-    [
-      "aurora-studio",
-      "Aurora Studio",
-      "A luminous brand site with scroll-driven storytelling.",
-      "Aurora Studio is a concept brand experience built around light, depth, and paced motion. The interface uses layered gradients, kinetic type, and editorial layouts to make a studio feel premium from the first frame.",
-      "",
-      JSON.stringify(["Brand", "Motion", "Web"]),
-      "",
-      "",
-      1,
-      "2026",
-      1,
-    ],
-    [
-      "nova-commerce",
-      "Nova Commerce",
-      "A high-conversion storefront with cinematic product focus.",
-      "Nova Commerce explores how luxury retail can feel fast and immersive. Product storytelling, refined typography, and a calm checkout path keep the experience both beautiful and usable.",
-      "",
-      JSON.stringify(["E-commerce", "UI", "Frontend"]),
-      "",
-      "",
-      1,
-      "2025",
-      2,
-    ],
-    [
-      "pulse-dashboard",
-      "Pulse Dashboard",
-      "An analytics workspace with live visual rhythm.",
-      "Pulse Dashboard turns dense data into a readable command center. Charts, status states, and motion cues help operators scan, investigate, and act without visual noise.",
-      "",
-      JSON.stringify(["Dashboard", "Product", "Data"]),
-      "",
-      "",
-      1,
-      "2025",
-      3,
-    ],
-    [
-      "lumen-mobile",
-      "Lumen Mobile",
-      "A mobile concept for calm, focused daily rituals.",
-      "Lumen Mobile is a wellness product concept with soft light, generous spacing, and micro-interactions that reward attention rather than demand it.",
-      "",
-      JSON.stringify(["Mobile", "UX", "Prototype"]),
-      "",
-      "",
-      0,
-      "2024",
-      4,
-    ],
-  ] as const;
-
-  const insertProject = db.prepare(
-    `INSERT INTO projects (
-      slug, title, summary, description, cover_url, tags, live_url, repo_url, featured, year, sort_order
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  );
-  for (const project of projects) {
-    insertProject.run(...project);
-  }
-
-  const experiences = [
-    [
-      "Independent Creative Developer",
-      "Studio Practice",
-      "2024 — Present",
-      "Designing and building portfolio sites, product interfaces, and motion-led brand experiences.",
-      1,
-    ],
-    [
-      "Product Designer",
-      "Freelance Collaborations",
-      "2022 — 2024",
-      "Partnered with founders and teams on visual systems, landing pages, and interactive prototypes.",
-      2,
-    ],
-  ] as const;
-
-  const insertExperience = db.prepare(
-    "INSERT INTO experiences (role, organization, period, description, sort_order) VALUES (?, ?, ?, ?, ?)",
-  );
-  for (const item of experiences) {
-    insertExperience.run(...item);
-  }
-
-  db.prepare(
-    "INSERT INTO education (school, degree, period, sort_order) VALUES (?, ?, ?, ?)",
-  ).run("Your University", "Design & Technology", "2019 — 2023", 1);
 }
 
 export function getDb() {

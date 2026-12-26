@@ -5,7 +5,7 @@ import { getPortfolio } from "@/lib/queries";
 
 export const metadata: Metadata = {
   title: "Work",
-  description: "Selected projects by Raghvendra across design, motion, and development.",
+  description: "Selected full-stack, automation, and backend projects by Raghvendra Yadav.",
 };
 
 export default async function ProjectsPage() {
@@ -17,7 +17,7 @@ export default async function ProjectsPage() {
         <p className="text-sm tracking-[0.3em] text-[var(--gold)] uppercase">Work</p>
         <h1 className="display mt-4 text-6xl md:text-7xl">Selected projects</h1>
         <p className="mt-5 max-w-2xl text-lg text-[var(--muted)]">
-          A growing archive of brand, product, and interactive work. New pieces can be added from the admin panel.
+          Full-stack apps, automation systems, and backend tools. Dummy live and repository links can be replaced from the admin panel.
         </p>
       </Reveal>
       <div className="mt-12 grid gap-8 md:grid-cols-2">

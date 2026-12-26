@@ -5,17 +5,23 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { motion } from "framer-motion";
+import { defaultDisplay, type SiteDisplay } from "@/lib/types";
 
-const links = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
-  { href: "/projects", label: "Work" },
-  { href: "/contact", label: "Contact" },
-];
-
-export function SiteHeader({ name }: { name: string }) {
+export function SiteHeader({
+  name,
+  display = defaultDisplay,
+}: {
+  name: string;
+  display?: SiteDisplay;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const links = [
+    { href: "/", label: "Home" },
+    display.menuAbout ? { href: "/about", label: "About" } : null,
+    display.menuWork ? { href: "/projects", label: "Work" } : null,
+    display.menuContact ? { href: "/contact", label: "Contact" } : null,
+  ].filter((link): link is { href: string; label: string } => Boolean(link));
 
   return (
     <header className="fixed top-0 right-0 left-0 z-50 px-4 py-4 md:px-8">

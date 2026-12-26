@@ -1,10 +1,10 @@
 import { ImageUpload } from "@/components/admin/image-upload";
 import { StatusForm } from "@/components/admin/status-form";
-import { updateProfileAction } from "@/lib/actions/content";
+import { updateExtrasAction, updateProfileAction } from "@/lib/actions/content";
 import { getAdminPortfolio } from "@/lib/queries";
 
 export default async function AdminProfilePage() {
-  const { profile } = getAdminPortfolio();
+  const { profile, extras } = getAdminPortfolio();
 
   return (
     <div>
@@ -33,6 +33,14 @@ export default async function AdminProfilePage() {
         <Area name="seoDescription" label="SEO description" defaultValue={profile.seo.description} />
         <Field name="seoKeywords" label="SEO keywords" defaultValue={profile.seo.keywords} />
       </StatusForm>
+      <div className="mt-12">
+        <h2 className="display text-4xl">Certifications & languages</h2>
+        <p className="mt-3 mb-6 text-[var(--muted)]">One item per line. These appear once on the homepage.</p>
+        <StatusForm action={updateExtrasAction} submitLabel="Save extras">
+          <Area name="certifications" label="Certifications" defaultValue={extras.certifications.join("\n")} />
+          <Area name="languages" label="Languages" defaultValue={extras.languages.join("\n")} />
+        </StatusForm>
+      </div>
     </div>
   );
 }

@@ -65,7 +65,13 @@ export type Education = {
   school: string;
   degree: string;
   period: string;
+  score: string;
   sortOrder: number;
+};
+
+export type ProfileExtras = {
+  certifications: string[];
+  languages: string[];
 };
 
 export type ContactMessage = {
@@ -78,10 +84,40 @@ export type ContactMessage = {
   read: boolean;
 };
 
+export type SiteDisplay = {
+  menuAbout: boolean;
+  menuWork: boolean;
+  menuContact: boolean;
+  homeSkills: boolean;
+  homeAbout: boolean;
+  homeExperience: boolean;
+  homeEducation: boolean;
+  homeHighlights: boolean;
+  homeWork: boolean;
+  homeResume: boolean;
+  homeContact: boolean;
+};
+
+export const defaultDisplay: SiteDisplay = {
+  menuAbout: true,
+  menuWork: true,
+  menuContact: true,
+  homeSkills: true,
+  homeAbout: true,
+  homeExperience: true,
+  homeEducation: true,
+  homeHighlights: true,
+  homeWork: true,
+  homeResume: true,
+  homeContact: true,
+};
+
 export type PortfolioData = {
   profile: Profile;
   skills: Skill[];
   projects: Project[];
   experiences: Experience[];
   education: Education[];
+  extras: ProfileExtras;
+  display: SiteDisplay;
 };

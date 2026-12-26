@@ -82,6 +82,7 @@ function EducationForm({ item }: { item?: Education }) {
         <Field name="school" label="School" defaultValue={item?.school} />
         <Field name="degree" label="Degree" defaultValue={item?.degree} />
         <Field name="period" label="Period" defaultValue={item?.period} />
+        <Field name="score" label="Score" defaultValue={item?.score} />
         <Field name="sortOrder" label="Sort order" defaultValue={String(item?.sortOrder ?? 0)} />
       </div>
     </StatusForm>

@@ -7,11 +7,14 @@ import type {
   Experience,
   PortfolioData,
   Profile,
+  ProfileExtras,
   Project,
   SeoSettings,
+  SiteDisplay,
   Skill,
   SocialLinks,
 } from "@/lib/types";
+import { defaultDisplay } from "@/lib/types";
 
 type ProfileRow = {
   name: string;
@@ -66,6 +69,7 @@ type EducationRow = {
   school: string;
   degree: string;
   period: string;
+  score: string;
   sort_order: number;
 };
 
@@ -159,6 +163,7 @@ function mapEducation(row: EducationRow): Education {
     school: row.school,
     degree: row.degree,
     period: row.period,
+    score: row.score || "",
     sortOrder: row.sort_order,
   };
 }
@@ -190,6 +195,12 @@ export function loadPortfolio(): PortfolioData {
   const education = (
     db.prepare("SELECT * FROM education ORDER BY sort_order, id").all() as EducationRow[]
   ).map(mapEducation);
+  const settingsRow = db.prepare("SELECT display FROM site_settings WHERE id = 1").get() as
+    | { display: string }
+    | undefined;
+  const extrasRow = db.prepare("SELECT certifications, languages FROM profile_extras WHERE id = 1").get() as
+    | { certifications: string; languages: string }
+    | undefined;
 
   return {
     profile: mapProfile(profileRow),
@@ -197,6 +208,14 @@ export function loadPortfolio(): PortfolioData {
     projects,
     experiences,
     education,
+    extras: {
+      certifications: parseJson<string[]>(extrasRow?.certifications || "", []),
+      languages: parseJson<string[]>(extrasRow?.languages || "", []),
+    } satisfies ProfileExtras,
+    display: {
+      ...defaultDisplay,
+      ...parseJson<Partial<SiteDisplay>>(settingsRow?.display || "", {}),
+    },
   };
 }
 

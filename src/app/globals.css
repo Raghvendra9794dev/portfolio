@@ -126,3 +126,37 @@ a {
     cursor: none;
   }
 }
+
+@media print {
+  header,
+  footer,
+  .grain,
+  .custom-cursor,
+  .no-print,
+  canvas {
+    display: none !important;
+  }
+
+  body {
+    background: white !important;
+    color: #161616 !important;
+  }
+
+  .cv-page {
+    max-width: none;
+    padding: 0 !important;
+  }
+
+  .cv-sheet {
+    border: 0;
+    background: white !important;
+    box-shadow: none;
+    color: #161616;
+  }
+
+  .cv-sheet a,
+  .cv-sheet .text-\[var\(--gold\)\],
+  .cv-sheet .text-\[var\(--muted\)\] {
+    color: #333 !important;
+  }
+}
