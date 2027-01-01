@@ -312,7 +312,7 @@ function seedIfEmpty(db: DatabaseSync) {
         id, name, title, tagline, bio, about, email, phone, location,
         resume_url, avatar_url, availability, socials, seo
       ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).run("", "", "", "", "", "", "", "", "", "", "", "", "{}", "{}");
+    ).run("", "", "", "", "", "", "", "", "", "", "", "{}", "{}");
   }
 
   const meta = db.prepare("SELECT version FROM content_meta WHERE id = 1").get() as
